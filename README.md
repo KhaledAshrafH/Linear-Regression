@@ -1,80 +1,138 @@
-# Linear Regression from Scratch in Python
+<div align="center">
 
-This program implements linear regression from scratch using the gradient descent algorithm in Python. It predicts car prices based on selected features and uses a dataset of cars with their respective prices.
+<img src="assets/cover.png" alt="Linear Regression cover" width="100%" />
 
-## Dataset
+# Linear Regression
 
-The program uses the "car_data.csv" dataset, which contains 205 records of cars with 25 features per record in addition to 1 target column. These features include the car size and dimensions, the fuel system and fuel type used by the car, the engine size and type, the horsepower, etc. The final column (i.e., the target) is the car price
+**Multivariate linear regression written from scratch with NumPy and batch gradient descent, predicting car prices from weight, engine size and fuel economy, with a cost curve for every iteration.**
 
-## Features Selection
+<p>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy" />
+  <img src="https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="pandas" />
+  <img src="https://img.shields.io/badge/Matplotlib-11557C?style=for-the-badge" alt="Matplotlib" />
+</p>
 
-The program selects four numerical features that are positively or negatively correlated to the car price. These features are:
+<a href="https://khaledashraf.vercel.app/en/projects/linear-regression"><b>Portfolio</b></a> &nbsp;•&nbsp; <a href="https://github.com/KhaledAshrafH/Linear-Regression/issues"><b>Report an Issue</b></a>
 
-- Curb weight
-- Engine size
-- City MPG
-- Highway MPG
-- Price
+</div>
 
-`2 positive and 2 negative`
+---
 
-## Data Preprocessing
+## 📖 About
 
-Before applying linear regression, the program performs some data preprocessing steps, including:
+**Linear Regression** predicts a **car's price** from four of its specs. Everything is written **from scratch**: the hypothesis, the cost function, gradient descent and the score. NumPy does the matrix maths and pandas loads the data. No model from a library is used.
 
-- Normalizing the feature data using min-max scaling
-- Shuffling the dataset's rows
-- Splitting the dataset into training and testing sets
+| | |
+|---|---|
+| 🗂️ **Dataset** | `car_data.csv`: 205 cars, 26 columns (ID, name, 23 specs, price) |
+| 🔧 **Features** | `curbweight`, `enginesize` (price rises with them) · `citympg`, `highwaympg` (price falls with them) |
+| ✂️ **Split** | Shuffled, then the first **160** cars train and the other **45** test |
+| 🧮 **Training** | Batch gradient descent · learning rate **0.005** · **1,500** iterations · random starting weights |
+| 📏 **Score** | **R²** on the 45 test cars (printed as `Accuracy`) |
+| 📉 **Output** | Final weights, the R² score and a plot of the cost after every iteration |
 
-## Linear Regression
+## 🔄 How It Works
 
-The program implements linear regression from scratch using gradient descent to optimize the parameters of the hypothesis function. The hypothesis function is:
+```mermaid
+flowchart LR
+    A[car_data.csv<br/>205 cars] --> B[Keep 4 features<br/>+ price]
+    B --> C[Shuffle rows]
+    C --> D[Min–max scale<br/>features and price to 0–1]
+    D --> E[Add x0 = 1<br/>for the intercept]
+    E --> F[Split<br/>160 train · 45 test]
+    F --> G[Gradient descent<br/>1,500 steps]
+    G --> H[Predict test prices]
+    H --> I[R² score<br/>+ cost plot]
+```
 
-h(x) = X * w + p
+The model is **h(x) = Xθ**, where X holds the four scaled features plus a column of ones, so θ₀ acts as the intercept.
 
-where X is the feature matrix, w is the weight vector, and p is the bias term.
+| Step | Formula | Code |
+|---|---|---|
+| Cost | J(θ) = Σ (Xθ − y)² / 2m | `Cost_Function` |
+| Update | θ ← θ − (α / m) · Xᵀ(Xθ − y) | `gradient_descent` |
+| Score | R² = 1 − Σ (y − ŷ)² / Σ (y − ȳ)² | `calc_accuracy` |
 
-The program initializes the weight vector w and the bias term p randomly and updates them iteratively using gradient descent until convergence or a maximum number of iterations is reached.
+All five weights are updated together in one vectorised step, and the cost is stored after each of the 1,500 iterations to draw the learning curve.
 
-The program also calculates the cost (mean squared error) in every iteration to visualize the learning curve and check the convergence of the gradient descent algorithm.
+## 📊 Results
 
-## How to Run
+A sample run prints the five weights (θ₀ first) and the score:
 
-To run this program, follow these steps:
+```text
+Final values of theta = [ 0.1556298   0.00679786  0.3044479   0.37421595 -0.41296757]
+Accuracy : 27.0%
+```
 
-1. Install Python 3 on your system.
-2. Install the required libraries: numpy, pandas, matplotlib, and sklearn.
-3. Place the "car_data.csv" file in your working directory.
-4. Open a terminal or command prompt.
-5. Navigate to the directory containing the program files.
-6. Execute the following command:
-   
-   ```
-   python main.py
-   ```
-8. The program will display various outputs, including scatter plots, cost function plots, final parameter values, predictions, and the R^2 score for the testing set.
+The split and the starting weights are random, so the score changes a lot between runs. **In 40 runs of `main.py`, R² averaged 0.53, from −0.03 to 0.78.** On the same 40 splits, the exact least-squares fit (scikit-learn `LinearRegression`) averaged **0.79**.
 
-## Customization
+**Why the gap?** Gradient descent simply stops too early. With α = 0.005 the weights are still moving after 1,500 steps. Training the same code for longer closes the gap completely:
 
-You can customize the program by modifying the following parameters:
+<p align="center">
+  <img src="assets/lr-iterations.png" alt="Test R² against gradient-descent iterations on a log scale: about 0.54 at 1,500 iterations, levelling off near the least-squares value of 0.76 after about 20,000 iterations" width="100%" />
+</p>
 
-- Number of iterations for gradient descent
-- Learning rate values to try
-- Features used for linear regression
-- Ratio of training and testing sets
+| Iterations | 1,500 (the script) | 200,000 | Least-squares solution |
+|---|---|---|---|
+| **Mean test R²** (40 splits) | 0.54 | **0.76** | 0.76 |
 
-To make changes, edit the corresponding variables in the code.
+> [!TIP]
+> To see it yourself, raise `iterations` (or `alpha`) in `main.py`. By about 20,000 iterations the score stops improving, and `enginesize` ends up with by far the largest weight.
 
-## Contributing
+## 🛠️ Tech Stack
 
-Contributions are welcome! If you find any issues or have suggestions for improvement, please open an issue or submit a pull request.
+| Area | Technologies |
+|---|---|
+| **Language** | Python 3 |
+| **Model** | Linear regression from scratch: batch gradient descent on the squared-error cost |
+| **Data** | pandas (loading, feature selection, min–max scaling), NumPy (matrix maths) |
+| **Visualisation** | Matplotlib (cost per iteration) |
 
+## 📁 Project Structure
 
-## Team
+```text
+Linear-Regression
+├── main.py         # LinearRegression class, preprocessing, training, R² and cost plot
+├── car_data.csv    # 205 cars, 26 columns
+└── LICENSE.md
+```
 
-- [Khaled Ashraf Hanafy Mahmoud - 20190186](https://github.com/KhaledAshrafH).
-- [Noura Ashraf Abdelnaby Mansour - 20190592](https://github.com/NouraAshraff).
+## 🚀 Getting Started
 
-## License
+**Prerequisites:** Python 3.8 or newer.
 
-This program is licensed under the [MIT License](LICENSE.md).
+```bash
+git clone https://github.com/KhaledAshrafH/Linear-Regression.git
+cd Linear-Regression
+pip install numpy pandas matplotlib
+python main.py
+```
+
+The script prints the final weights and the R² score, then opens the cost plot. The settings live at the top of the training section in `main.py`:
+
+| Setting | Default | What it controls |
+|---|---|---|
+| `iterations` | `1500` | Gradient-descent steps |
+| `alpha` | `0.005` | Learning rate |
+| `new_data = data[[...]]` | 4 features + `price` | Which columns are used |
+| `x[0:160]` / `x[160:]` | 160 / 45 | Train / test split |
+
+## 👥 Team
+
+| Name | GitHub |
+|---|---|
+| Khaled Ashraf Hanafy | [@KhaledAshrafH](https://github.com/KhaledAshrafH) |
+| Noura Ashraf Abdelnaby | [@NouraAshraff](https://github.com/NouraAshraff) |
+
+## 📄 License
+
+Distributed under the **MIT License**. See [`LICENSE.md`](LICENSE.md) for details.
+
+---
+
+<div align="center">
+  <sub>Built by <a href="https://github.com/KhaledAshrafH">Khaled Ashraf</a> &nbsp;·&nbsp; <a href="https://khaledashraf.vercel.app/en">Portfolio</a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/5aleda4rf">LinkedIn</a></sub>
+  <br />
+  <sub>If you find this project useful, consider giving it a ⭐</sub>
+</div>
