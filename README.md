@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/cover.png" alt="Linear Regression cover" width="100%" />
+<img src="assets/Linear-Regression-cover-rounded.png" alt="Linear Regression cover" width="100%" />
 
 # Linear Regression
 
